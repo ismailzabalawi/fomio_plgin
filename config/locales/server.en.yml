@@ -1,0 +1,5 @@
+en:
+  site_settings:
+    fomio_user_shell_enabled: "Enable the Fomio user shell contract on Discourse user Me pages."
+    fomio_user_shell_mobile_only: "Limit the Fomio user shell contract to mobile view."
+    fomio_user_shell_debug: "Show a debug outline on the decorated Fomio user shell wrapper."

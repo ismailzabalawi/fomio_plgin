@@ -1,0 +1,10 @@
+plugins:
+  fomio_user_shell_enabled:
+    default: false
+    client: true
+  fomio_user_shell_mobile_only:
+    default: true
+    client: true
+  fomio_user_shell_debug:
+    default: false
+    client: true
