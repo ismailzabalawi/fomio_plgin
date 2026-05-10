@@ -1,4 +1,5 @@
 import {
+  findFomioUserContentElement,
   resolveFomioUserSection,
   shouldApplyFomioUserShell,
 } from "discourse/plugins/discourse-fomio-user-shell/discourse/lib/fomio-user-shell";
@@ -75,5 +76,37 @@ module("Fomio User Shell | Unit | lib", function () {
         routeName: "userActivity.index",
       })
     );
+  });
+
+  test("prefers the normal #user-content root when present", function (assert) {
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = '<section id="user-content"></section>';
+
+    const content = findFomioUserContentElement(wrapper, "activity");
+
+    assert.strictEqual(content?.id, "user-content");
+  });
+
+  test("uses the invites-only .user-content fallback when #user-content is missing", function (assert) {
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = '<div class="user-content"></div>';
+
+    const content = findFomioUserContentElement(wrapper, "invites");
+
+    assert.true(content?.classList.contains("user-content"));
+  });
+
+  test("returns null when neither invites fallback nor #user-content exists", function (assert) {
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = '<div class="something-else"></div>';
+
+    assert.strictEqual(findFomioUserContentElement(wrapper, "invites"), null);
+  });
+
+  test("does not use the .user-content fallback for non-invites sections", function (assert) {
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = '<div class="user-content"></div>';
+
+    assert.strictEqual(findFomioUserContentElement(wrapper, "activity"), null);
   });
 });

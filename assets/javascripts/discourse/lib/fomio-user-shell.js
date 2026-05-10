@@ -14,6 +14,9 @@ const SECTION_PATHS = [
   [/^\/u\/[^/]+\/invited(?:\/|$)/, "invites"],
 ];
 
+const PRIMARY_CONTENT_SELECTOR = ":scope > #user-content";
+const INVITES_FALLBACK_CONTENT_SELECTOR = ":scope > .user-content";
+
 export function resolveFomioUserSection({ routeName, currentURL } = {}) {
   if (routeName) {
     const match = SECTION_ROUTES.find(([prefix]) => routeName.startsWith(prefix));
@@ -46,4 +49,17 @@ export function shouldApplyFomioUserShell({
   }
 
   return Boolean(resolveFomioUserSection({ routeName, currentURL }));
+}
+
+export function findFomioUserContentElement(wrapper, section) {
+  const primaryContent = wrapper?.querySelector(PRIMARY_CONTENT_SELECTOR);
+  if (primaryContent) {
+    return primaryContent;
+  }
+
+  if (section !== "invites") {
+    return null;
+  }
+
+  return wrapper?.querySelector(INVITES_FALLBACK_CONTENT_SELECTOR) || null;
 }

@@ -1,5 +1,6 @@
 import { scheduleOnce } from "@ember/runloop";
 import {
+  findFomioUserContentElement,
   resolveFomioUserSection,
   shouldApplyFomioUserShell,
 } from "discourse/plugins/discourse-fomio-user-shell/discourse/lib/fomio-user-shell";
@@ -7,7 +8,6 @@ import {
 const MAX_SYNC_ATTEMPTS = 12;
 const WRAPPER_SELECTOR = "#main-outlet .user-main .new-user-content-wrapper";
 const NAV_SELECTOR = ":scope > .user-navigation.user-navigation-secondary";
-const CONTENT_SELECTOR = ":scope > #user-content";
 
 function cleanupDecorations() {
   document.querySelectorAll("[data-fomio-user-shell]").forEach((element) => {
@@ -31,6 +31,11 @@ function decorateShell({ router, site, siteSettings }, attempts = 0) {
 
   const routeName = router.currentRouteName || "";
   const currentURL = router.currentURL || "";
+  const section = resolveFomioUserSection({ routeName, currentURL });
+
+  if (!section) {
+    return;
+  }
 
   if (
     !shouldApplyFomioUserShell({
@@ -45,7 +50,7 @@ function decorateShell({ router, site, siteSettings }, attempts = 0) {
 
   const wrapper = document.querySelector(WRAPPER_SELECTOR);
   const nav = wrapper?.querySelector(NAV_SELECTOR);
-  const content = wrapper?.querySelector(CONTENT_SELECTOR);
+  const content = findFomioUserContentElement(wrapper, section);
 
   if (!wrapper || !nav || !content) {
     if (attempts < MAX_SYNC_ATTEMPTS) {
@@ -53,11 +58,6 @@ function decorateShell({ router, site, siteSettings }, attempts = 0) {
         decorateShell({ router, site, siteSettings }, attempts + 1)
       );
     }
-    return;
-  }
-
-  const section = resolveFomioUserSection({ routeName, currentURL });
-  if (!section) {
     return;
   }
 
